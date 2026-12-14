@@ -14,6 +14,7 @@ FILES = {
     "/": (STATIC / "index.html", "text/html; charset=utf-8"),
     "/style.css": (STATIC / "style.css", "text/css"),
     "/app.js": (STATIC / "app.js", "text/javascript"),
+    "/x9.png": (STATIC / "x9.png", "image/png"),
     "/manual.pdf": (MANUAL, "application/pdf"),
 }
 

@@ -4,7 +4,7 @@
 
 **Project 3** · Flightdeck X9 answers questions using only the assigned AeroVantage X9 manual. Each supported answer quotes a retrieved sentence and links to its PDF page. When the manual provides no supporting passage, the assistant returns exactly `[not found]`.
 
-[Assessment results](#assessment-results) · [Quick start](#quick-start) · [Python API](#python-api) · [RAG architecture](#rag-architecture) · [Verification](#verification)
+[Interface preview](docs/lookup.jpg) · [Assessment results](#assessment-results) · [Quick start](#quick-start) · [Python API](#python-api) · [RAG architecture](#rag-architecture) · [Verification](#verification)
 
 | Ollama assessment | Cited answers | Correct abstentions | Automated tests |
 |:---:|:---:|:---:|:---:|
@@ -141,7 +141,14 @@ python indexer.py
 python app.py
 ```
 
-Open [Flightdeck on localhost](http://127.0.0.1:8787). **Manual lookup** highlights the selected sentence and links to the cited PDF page. **Assessment → Run all five** performs a fresh evaluation in the browser.
+Open [Flightdeck on localhost](http://127.0.0.1:8787). Choose an example or type a question and press **Ctrl + Enter** (Mac **⌘ + Enter**).
+
+![The Flightdeck manual lookup screen with an illustrated X9, quick questions and the assessment panel](docs/lookup.jpg)
+
+- **Manual lookup** highlights the selected sentence, links to its PDF page and lets you copy the answer with its citation.
+- **History** reopens the last 15 distinct lookups in this tab without sending another request. Refreshing clears the list.
+- **Assessment → Run all five** runs a fresh evaluation. **Export JSON** downloads the completed results with page references and check outcomes.
+- **Blueprint** switches between a concept illustration and a schematic. Both are illustrative. Only the assigned PDF supplies answer text.
 
 To switch providers, stop the app, change `PROVIDER` and restart. Each provider has its own persistent collection. Switching back reuses the previous index. An error never switches providers automatically.
 

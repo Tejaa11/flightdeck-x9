@@ -1,19 +1,57 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flightdeck • AeroVantage X9</title>
-<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flightdeck · AeroVantage X9</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
 </head>
 <body>
-<header><div class="wrap top">
-<a class="brand" href="#lookup"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#ff5d25" rx="9"/><path d="M5 23L18 7l13 16-13-7zM10 28l8-9 8 9-8-4z" fill="white"/></svg>Flightdeck</a>
-<nav><a href="#lookup">Manual lookup</a><a href="#report">Assessment</a></nav>
-<div class="online"><i></i><span id="status">Connecting</span></div>
-<a class="pdf" href="/manual.pdf" target="_blank" rel="noopener">Open PDF <span>↗</span></a>
-</div></header>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16v-3m4 3V8m4 8v-5"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-7-7v7h7M8 13h8M8 17h6"/></symbol>
+    <symbol id="outside" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="m3 3 18 9-18 9 3-9-3-9Zm3 9h15"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></symbol>
+    <symbol id="past" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3q1 9 9 10-8 1-9 9-1-8-9-9 8-1 9-10ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="waves" viewBox="0 0 24 24"><path d="M2 6q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
+    <symbol id="wind" viewBox="0 0 24 24"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 0-2.5-2.5M4 16h10a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 1"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </defs>
+</svg>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#lookup">
+      <svg width="37" height="37" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#ff5d25" rx="10"/><path d="M5 23L18 7l13 16-13-7zM10 28l8-9 8 9-8-4z" fill="white"/></svg>Flightdeck
+    </a>
+    <nav aria-label="Workspace">
+      <a href="#lookup"><svg class="icon"><use href="#book"/></svg>Manual lookup</a>
+      <a href="#report"><svg class="icon"><use href="#chart"/></svg>Assessment</a>
+    </nav>
+    <div class="online"><i></i><span id="status">Connecting</span></div>
+    <button class="icon-btn" id="theme" aria-label="Switch to dark mode"><svg class="icon"><use href="#moon"/></svg></button>
+    <a class="secondary pdf" href="/manual.pdf" target="_blank" rel="noopener"><svg class="icon"><use href="#file"/></svg>Open PDF<svg class="icon mini"><use href="#outside"/></svg></a>
+  </div>
+</header>
 <main class="wrap">
-<section class="hero">
+  <section class="hero" aria-label="Manual overview">
+    <img class="photo" src="/x9.png" alt="Concept illustration of the X9 above a mountain valley">
 <svg class="drawing" viewBox="-330 -160 660 320" aria-hidden="true">
 <defs>
 <g id="arm" fill="#1c2d36" stroke="#c9d7db" stroke-width="1.05">
@@ -30,26 +68,69 @@
 <g stroke="#f78a5b" fill="none"><path d="M20 4L105 64H186M-80-63L-120-103H-193"/><circle cx="17" cy="2" r="4"/><circle cx="-77" cy="-60" r="4"/></g>
 <g fill="#ff956d" font-family="monospace" font-size="10" letter-spacing="1.3"><text x="122" y="58">BODY</text><text x="-192" y="-110">ROTOR</text></g>
 </svg>
-<div class="heroText"><div class="eyebrow"><b></b>TECHNICAL MANUAL &nbsp; / &nbsp; 03</div>
-<h1>AeroVantage <em>X9</em></h1>
-<p>Industrial hexacopter <span>·</span> 50 pages <span>·</span> <strong id="count"></strong></p></div>
-</section>
-<p id="error" role="alert" hidden></p>
-<section id="lookup" class="columns">
-<article class="card search">
-<h2>Ask the manual</h2>
-<form><label for="question">Enter a question or select one from the assessment.</label>
-<div class="field"><textarea id="question" maxlength="600" required rows="3" placeholder="What does a solid green LED mean?"></textarea>
-<div class="actions"><small>⌘ / Ctrl + Enter</small><button id="ask">Ask X9 <span>↗</span></button></div></div></form>
-<div id="output" aria-live="polite"><div class="idle"><span>⌖</span> Answers include a link to the source page when available.</div></div>
-</article>
-<aside class="card"><div class="row"><h2>Assessment questions</h2><small>05</small></div>
-<div id="samples"></div><a class="view" href="#report">View all results <span>→</span></a></aside>
-</section>
-<section id="report" hidden>
-<div class="row heading"><div><h2>Assessment results</h2><p id="summary" role="status"></p></div>
-<button id="run"><span>▷</span> Run all five</button></div>
-<div class="card table"><div class="grid labels"><span>ID</span><span>Question</span><span>Generated answer</span><span>Source</span><span>Check</span></div><div id="results"></div></div>
-</section>
-<footer><span>FLIGHTDECK &nbsp; / &nbsp; X9</span><span id="stack"></span></footer>
-</main></body></html>
+    <div class="hero-text">
+      <div class="eyebrow"><b></b>Industrial hexacopter</div>
+      <h1>AeroVantage <em>X9</em></h1>
+      <p>Technical Maintenance Manual</p>
+      <div class="metadata">
+        <span><svg class="icon"><use href="#file"/></svg>50 pages</span>
+        <span><svg class="icon"><use href="#layers"/></svg><span id="count">Indexing…</span></span>
+        <span><svg class="icon"><use href="#chip"/></svg><span id="reader">Reader</span></span>
+      </div>
+    </div>
+    <button id="blueprint" aria-pressed="false"><svg class="icon"><use href="#cube"/></svg><span>Blueprint</span></button>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <section id="lookup" class="columns">
+    <article class="card">
+      <div class="row">
+        <h2><svg class="icon accent"><use href="#spark"/></svg>Ask the manual</h2>
+        <button class="quiet" id="history"><svg class="icon"><use href="#past"/></svg>History</button>
+      </div>
+      <form>
+        <label for="question">Ask about a specification, warning light or operating limit.</label>
+        <div class="field">
+          <textarea id="question" maxlength="600" rows="3" placeholder="What does solid green mean?" required></textarea>
+          <div class="row actions">
+            <span class="hint"><kbd id="mod">Ctrl</kbd> + <kbd>Enter</kbd> to ask</span>
+            <button class="primary" id="ask" disabled>Ask X9 <svg class="icon"><use href="#send"/></svg></button>
+          </div>
+        </div>
+      </form>
+      <div class="example"><span>Try</span><button data-query>Solid green LED</button><button data-query>Critical auto-land</button><button data-query>Smart batteries</button></div>
+      <div id="output" aria-live="polite"></div>
+    </article>
+    <aside class="card">
+      <div class="row"><h2>Assessment questions</h2><span class="total">05</span></div>
+      <div id="samples"></div>
+      <a class="view" href="#report">View all results <svg class="icon"><use href="#arrow"/></svg></a>
+    </aside>
+  </section>
+  <section id="report" hidden>
+    <div class="row heading">
+      <div class="row score-wrap">
+        <div class="score" id="score"></div>
+        <div><h2>Assessment results</h2><p id="summary" role="status"></p></div>
+      </div>
+      <div class="row tools">
+        <button id="export" class="secondary" disabled><svg class="icon"><use href="#download"/></svg>Export JSON</button>
+        <button id="run" class="primary" disabled><svg class="icon"><use href="#play"/></svg><span>Run all five</span></button>
+      </div>
+    </div>
+    <div class="card table">
+      <div class="grid labels"><span>ID</span><span>Question</span><span>Generated answer</span><span>Source</span><span>Check</span></div>
+      <div id="results"></div>
+    </div>
+  </section>
+  <footer><span><i></i> <span id="stack"></span></span><span>Flightdeck &nbsp; / &nbsp; Project 03</span></footer>
+</main>
+<dialog aria-labelledby="history-title">
+  <div class="row"><h2 id="history-title">Recent questions</h2>
+    <button id="dismiss" aria-label="Close history" class="icon-btn"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <p>Reopen a result from this tab without running the model again.</p>
+  <div id="recent"></div>
+  <button class="secondary" id="clear">Clear history</button>
+</dialog>
+</body>
+</html>
