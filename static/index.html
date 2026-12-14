@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flightdeck • AeroVantage X9</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="#lookup"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#ff5d25" rx="9"/><path d="M5 23L18 7l13 16-13-7zM10 28l8-9 8 9-8-4z" fill="white"/></svg>Flightdeck</a>
+<nav><a href="#lookup">Manual lookup</a><a href="#report">Assessment</a></nav>
+<div class="online"><i></i><span id="status">Connecting</span></div>
+<a class="pdf" href="/manual.pdf" target="_blank" rel="noopener">Open PDF <span>↗</span></a>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<svg class="drawing" viewBox="-330 -160 660 320" aria-hidden="true">
+<defs>
+<g id="arm" fill="#1c2d36" stroke="#c9d7db" stroke-width="1.05">
+<path d="M-9-28L-7-109H7L9-28Z"/><path d="M-5-45V-90M5-45V-90M-2-45V-90" stroke="#81939e"/>
+<rect x="-10" y="-59" width="20" height="10" rx="2"/><rect x="-9" y="-91" width="18" height="7" rx="2"/>
+<circle cy="-108" r="46" stroke="#88a7b8" fill="none" stroke-dasharray="2 4"/>
+<circle cy="-108" r="14"/><circle cy="-108" r="11" fill="#334750"/>
+<g transform="translate(0 -108) rotate(30)"><path id="blade" d="M0-4C10-4 32-9 44-4L45-1 11 3 0 2Z" fill="#657b84"/><use href="#blade" transform="rotate(180)"/><circle r="5"/><circle r="2" fill="white"/></g>
+</g></defs>
+<g stroke="#637985" fill="none" stroke-width=".7"><circle r="138" stroke-dasharray="1 5"/><circle r="94"/><path d="M-290 0H290M0-160V160" stroke-dasharray="7 5"/></g>
+<g transform="rotate(16)"><use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+<g stroke="#e9f0f2" stroke-width="1.3" fill="#24353f"><path d="M-15-45H15L40-20V20L16 43H-16L-40 20V-20Z"/><rect x="-25" y="-37" width="50" height="73" rx="14"/><rect x="-19" y="-32" width="38" height="64" rx="9" fill="#435761"/><path d="M-12-20H12M-12-16H12M-12-12H12M-12 16H12M-12 20H12M-12 24H12" stroke="#bdcdd1"/><path d="M-10-41L0-51 10-41Z" fill="#ff6936" stroke="#ff6936"/></g>
+<text y="7" text-anchor="middle" fill="white" font-family="monospace" font-size="16" font-weight="bold">X9</text></g>
+<g stroke="#f78a5b" fill="none"><path d="M20 4L105 64H186M-80-63L-120-103H-193"/><circle cx="17" cy="2" r="4"/><circle cx="-77" cy="-60" r="4"/></g>
+<g fill="#ff956d" font-family="monospace" font-size="10" letter-spacing="1.3"><text x="122" y="58">BODY</text><text x="-192" y="-110">ROTOR</text></g>
+</svg>
+<div class="heroText"><div class="eyebrow"><b></b>TECHNICAL MANUAL &nbsp; / &nbsp; 03</div>
+<h1>AeroVantage <em>X9</em></h1>
+<p>Industrial hexacopter <span>·</span> 50 pages <span>·</span> <strong id="count"></strong></p></div>
+</section>
+<p id="error" role="alert" hidden></p>
+<section id="lookup" class="columns">
+<article class="card search">
+<h2>Ask the manual</h2>
+<form><label for="question">Enter a question or select one from the assessment.</label>
+<div class="field"><textarea id="question" maxlength="600" required rows="3" placeholder="What does a solid green LED mean?"></textarea>
+<div class="actions"><small>⌘ / Ctrl + Enter</small><button id="ask">Ask X9 <span>↗</span></button></div></div></form>
+<div id="output" aria-live="polite"><div class="idle"><span>⌖</span> Answers include a link to the source page when available.</div></div>
+</article>
+<aside class="card"><div class="row"><h2>Assessment questions</h2><small>05</small></div>
+<div id="samples"></div><a class="view" href="#report">View all results <span>→</span></a></aside>
+</section>
+<section id="report" hidden>
+<div class="row heading"><div><h2>Assessment results</h2><p id="summary" role="status"></p></div>
+<button id="run"><span>▷</span> Run all five</button></div>
+<div class="card table"><div class="grid labels"><span>ID</span><span>Question</span><span>Generated answer</span><span>Source</span><span>Check</span></div><div id="results"></div></div>
+</section>
+<footer><span>FLIGHTDECK &nbsp; / &nbsp; X9</span><span id="stack"></span></footer>
+</main></body></html>
