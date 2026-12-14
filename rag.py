@@ -3,7 +3,8 @@ import json
 import re
 from functools import lru_cache
 
-from indexer import CHAT, Index, ollama
+from indexer import Index
+from models import generate
 
 STOP = set("""
 a about an and are as at be by can could do does for from have how i if in into is it
@@ -58,12 +59,9 @@ def select(question, options):
         "Use no outside knowledge. Return JSON only."
     )
     payload = json.dumps({"question": question, "passages": records})
-    reply = ollama("chat", model=CHAT, stream=False, format=schema,
-                   messages=[{"role": "system", "content": system},
-                             {"role": "user", "content": payload}],
-                   options={"temperature": 0, "seed": 42, "num_predict": 30})
+    selection = generate(system, payload, schema)
     try:
-        choice = json.loads(reply["message"]["content"])["id"]
+        choice = json.loads(selection)["id"]
     except (KeyError, TypeError, ValueError):
         return None
     if type(choice) is int and 1 <= choice <= len(options):

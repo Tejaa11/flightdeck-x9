@@ -24,7 +24,7 @@ class TestManual(unittest.TestCase):
 
     def test_untrusted_generation(self):
         for value in ("oops", '{"id": -1}', '{"id": 2}', '{"id": 0}', '{"id": true}'):
-            with patch("rag.ollama", return_value={"message": {"content": value}}):
+            with patch("rag.generate", return_value=value):
                 self.assertIsNone(select("Question", [{"heading": "title", "span": "sample"}]))
 
     def test_changed_count(self):

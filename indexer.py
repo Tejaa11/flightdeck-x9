@@ -1,42 +1,16 @@
-"""Verify the assignment corpus, chunk its clauses, and persist Nomic vectors."""
+"""Verify the assignment corpus, chunk its clauses, and persist model-specific vectors."""
 import hashlib
-import json
-import os
 import re
-from pathlib import Path
-from urllib.error import URLError
-from urllib.request import ProxyHandler, Request, build_opener
 
 import chromadb
 from chromadb.config import Settings
-from dotenv import load_dotenv
 from pypdf import PdfReader
 
-ROOT = Path(__file__).resolve().parent
-load_dotenv(ROOT / ".env")
+from models import EMBED, PROVIDER, ROOT, VECTOR_SPACE, api_key, embed
+
 MANUAL = ROOT / "data/aerovantage_x9_drone_manual_50p.pdf"
 DIGEST = "231ddba4668ab657db79b9a992c1d0fe70036296989c2e128356d37d807114eb"
-EMBED = os.getenv("EMBED_MODEL", "nomic-embed-text:v1.5")
-CHAT = os.getenv("CHAT_MODEL", "qwen2.5:3b")
-PORT = int(os.getenv("OLLAMA_PORT", "11434"))
 SCHEMA = "clause-pairs-v1"
-
-
-def ollama(endpoint, **data):
-    """Skip proxy settings for all local model calls."""
-    url = f"http://127.0.0.1:{PORT}/api/{endpoint}"
-    request = Request(url, json.dumps(data).encode(), {"Content-Type": "application/json"})
-    try:
-        with build_opener(ProxyHandler({})).open(request, timeout=120) as response:
-            return json.load(response)
-    except (URLError, TimeoutError) as exc:
-        raise RuntimeError(f"Check Ollama and installed model {data['model']}: {exc}") from exc
-
-
-def embed(texts, *, query=False):
-    prefix = "search_query: " if query else "search_document: "
-    return ollama("embed", model=EMBED, input=[prefix + t for t in texts],
-                  truncate=False)["embeddings"]
 
 
 def verify():
@@ -85,7 +59,9 @@ def chunks():
 class Index:
     def __init__(self, directory=ROOT / ".chroma"):
         verify()
-        key = hashlib.sha256(f"{SCHEMA}:{DIGEST}:{EMBED}".encode()).hexdigest()[:16]
+        if PROVIDER == "gemini":
+            api_key()
+        key = hashlib.sha256(f"{SCHEMA}:{DIGEST}:{VECTOR_SPACE}".encode()).hexdigest()[:16]
         self.client = chromadb.PersistentClient(
             path=str(directory), settings=Settings(anonymized_telemetry=False)
         )
@@ -95,8 +71,11 @@ class Index:
         self.reused = self.collection.count() == self.collection.metadata.get("completed", -1)
         if not self.reused:
             rows = list(chunks())
-            for start in range(0, len(rows), 16):
-                ids, docs, meta = zip(*rows[start:start + 16])
+            # Resume an interrupted build without sending completed batches again.
+            saved = set(self.collection.get(include=[])["ids"])
+            pending = [row for row in rows if row[0] not in saved]
+            for start in range(0, len(pending), 16):
+                ids, docs, meta = zip(*pending[start:start + 16])
                 vectors = embed([m["heading"] + "\n" + d for d, m in zip(docs, meta)])
                 self.collection.upsert(ids=list(ids), documents=list(docs),
                                        embeddings=vectors, metadatas=list(meta))

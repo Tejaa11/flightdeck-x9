@@ -1,6 +1,6 @@
 """Reproduce the five outputs and compare them with independent manual checks."""
 import json
-from indexer import ROOT
+from models import ROOT, REPORT
 from rag import answer
 
 QUESTIONS = json.loads((ROOT / "questions.json").read_text())
@@ -32,6 +32,6 @@ if __name__ == "__main__":
     for row in run():
         rows.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)
-    (ROOT / "docs/results.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n")
+    REPORT.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n")
     print(f"{sum(row['passed'] for row in rows)}/{len(rows)} passed")
     raise SystemExit(int(not all(row["passed"] for row in rows)))

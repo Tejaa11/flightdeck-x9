@@ -110,7 +110,7 @@ async function init() {
   const info = await res.json();
   questions = info.questions;
   rows = info.results;
-  $("#status").textContent = "Local index";
+  $("#status").textContent = info.provider === "gemini" ? "Gemini API" : "Local index";
   $(".online").classList.add("ready");
   $("#count").textContent = info.count + " chunks";
   $("#stack").textContent = [info.embedding, "ChromaDB", info.model].join("   /   ");

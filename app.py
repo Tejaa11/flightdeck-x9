@@ -5,7 +5,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlsplit
 
 from assess import QUESTIONS, matches
-from indexer import ROOT, MANUAL, CHAT, EMBED
+from indexer import MANUAL
+from models import ROOT, CHAT, EMBED, PROVIDER, REPORT
 from rag import database, inspect_answer
 
 STATIC = ROOT / "static"
@@ -43,10 +44,9 @@ class Handler(BaseHTTPRequestHandler):
             file, mime = FILES[path]
             return self.send(file.read_bytes(), mime)
         if path == "/status":
-            report = ROOT / "docs/results.json"
             return self.send({"questions": QUESTIONS, "count": database().collection.count(),
-                              "embedding": EMBED, "model": CHAT,
-                              "results": json.loads(report.read_text()) if report.exists() else []})
+                              "provider": PROVIDER, "embedding": EMBED, "model": CHAT,
+                              "results": json.loads(REPORT.read_text()) if REPORT.exists() else []})
         self.send_error(404)
 
     def do_POST(self):
