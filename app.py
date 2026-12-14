@@ -1,5 +1,7 @@
 """Loopback-only web app. Static files are explicitly allowlisted."""
 import json
+import os
+import re
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlsplit
@@ -17,6 +19,17 @@ FILES = {
     "/x9.png": (STATIC / "x9.png", "image/png"),
     "/manual.pdf": (MANUAL, "application/pdf"),
 }
+
+
+def keywords_for(question, enabled):
+    """Only explicitly opted-in public custom questions may reach free Gemini."""
+    if not enabled or PROVIDER != "gemini_free":
+        return None
+    normalized = re.sub(r"\W+", "", question.casefold())
+    if any(re.sub(r"\W+", "", q.casefold()) in normalized for q in QUESTIONS):
+        return None
+    from free_mode import public_keywords
+    return public_keywords(question)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -47,6 +60,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/status":
             return self.send({"questions": QUESTIONS, "count": database().collection.count(),
                               "provider": PROVIDER, "embedding": EMBED, "model": CHAT,
+                              "keyConfigured": bool(os.getenv("GOOGLE_API_KEY", "").strip()
+                                                    or os.getenv("GEMINI_API_KEY", "").strip()),
                               "results": json.loads(REPORT.read_text()) if REPORT.exists() else []})
         self.send_error(404)
 
@@ -59,14 +74,17 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= 8192:
                 raise ValueError
-            q = json.loads(self.rfile.read(size))["question"]
+            payload = json.loads(self.rfile.read(size))
+            q = payload["question"]
             if not isinstance(q, str) or not 0 < len(q.strip()) <= 600:
                 raise ValueError
         except (ValueError, TypeError, KeyError):
             return self.send({"error": "Enter a question of 1 to 600 characters."}, code=400)
         start = time.monotonic()
         try:
-            result = inspect_answer(q)
+            keywords = keywords_for(q, payload.get("public_keywords") is True)
+            result = inspect_answer(q, keywords=keywords)
+            result["keywords"] = keywords
         except RuntimeError as exc:
             return self.send({"error": str(exc)}, code=503)
         if q in QUESTIONS:

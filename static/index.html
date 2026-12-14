@@ -96,6 +96,13 @@
             <button class="primary" id="ask" disabled>Ask X9 <svg class="icon"><use href="#send"/></svg></button>
           </div>
         </div>
+        <div id="google" hidden>
+          <label for="public-keywords">
+            <input type="checkbox" id="public-keywords">
+            <span>Use Gemini keywords for this public question</span>
+          </label>
+          <small id="privacy">Sends this question to Google once. Keep confidential content local.</small>
+        </div>
       </form>
       <div class="example"><span>Try</span><button data-query>Solid green LED</button><button data-query>Critical auto-land</button><button data-query>Smart batteries</button></div>
       <div id="output" aria-live="polite"></div>

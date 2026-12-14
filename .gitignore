@@ -11,3 +11,4 @@ __pycache__/
 .DS_Store
 *.log
 docs/results-gemini.json
+docs/results-free.json

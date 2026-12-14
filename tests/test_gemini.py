@@ -17,6 +17,7 @@ class GeminiTests(unittest.TestCase):
     def setUp(self):
         self.env = patch.dict(os.environ, {
             "PROVIDER": "gemini", "GEMINI_API_KEY": "dummy-test-value",
+            "GOOGLE_API_KEY": "", "ALLOW_CLOUD_DOCUMENTS": "yes",
             "GEMINI_CHAT_MODEL": "gemini-3.1-flash-lite", "OLLAMA_PORT": "invalid",
         })
         self.env.start()

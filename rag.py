@@ -4,6 +4,7 @@ import re
 from functools import lru_cache
 
 from indexer import Index
+import models
 from models import generate
 
 STOP = set("""
@@ -74,11 +75,15 @@ def database():
     return Index()
 
 
-def inspect_answer(question: str) -> dict:
+def inspect_answer(question: str, *, keywords=None) -> dict:
     question = question.strip()
     hits = list(database().search(question)) if question else []
     options = candidates(question, hits)
-    selected = select(question, options) if options else None
+    if models.PROVIDER == "gemini_free":
+        from free_mode import choose
+        selected = choose(question, options, terms, keywords)
+    else:
+        selected = select(question, options) if options else None
     result = {"answer": "[not found]", "sources": []}
     if selected:
         result = {"answer": selected["span"], "sources": [selected["page"]]}

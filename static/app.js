@@ -80,7 +80,7 @@ function report(note) {
   const passed = rows.filter(r => r.passed).length;
   $("#score").textContent = passed + "/" + questions.length;
   $("#score").classList.toggle("partial", passed !== questions.length);
-  $("#summary").textContent = note + " · " + passed + " of " + questions.length + " checks passed";
+  $("#summary").textContent = (provider === "gemini_free" ? "Local selection · " : "") + note + " · " + passed + " of " + questions.length + " checks passed";
   $("#export").disabled = !rows.length || rows.length !== questions.length;
 }
 $("#export").onclick = () => {
@@ -101,6 +101,10 @@ function show(r) {
   head.append(el("span", r.evidence ? "Manual answer" : "No supporting passage", r.evidence ? "tag" : "tag absent"),
     el("small", r.seconds.toFixed(2) + " s"));
   out.replaceChildren(head, el("p", r.answer));
+  if (provider === "gemini_free") {
+    const note = r.keywords ? "Gemini keywords · " + (r.keywords.join(", ") || "No matching terms") : "Local lookup · No question sent to Google";
+    out.append(el("div", note, "privacy-note"));
+  }
   const links = el("div", "", "row");
   const copy = el("button", "Copy answer", "quiet");
   copy.prepend(icon("copy"));
@@ -137,6 +141,7 @@ function renderHistory() {
     b.append(icon("arrow"));
     b.onclick = () => {
       input.value = result.question;
+      resetConsent();
       highlightQuestion(result.question);
       $("#error").hidden = true;
       show(result);
@@ -161,13 +166,23 @@ function error(err) {
   $("#error").hidden = false;
   $("#error").scrollIntoView({block:"nearest"});
 }
-async function ask(question) {
-  const response = await fetch("/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({question})});
+async function ask(question, publicKeywords = false) {
+  const response = await fetch("/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({question, public_keywords: publicKeywords})});
   const r = await response.json();
   if (!response.ok) throw Error(r.error || "Cannot reach the local service.");
   return r;
 }
-input.oninput = () => { highlightQuestion(input.value.trim()); $("#output").replaceChildren(); };
+function resetConsent() {
+  const consent = $("#public-keywords");
+  consent.checked = false;
+  consent.disabled = questions.includes(input.value.trim()) || !googleReady;
+}
+let googleReady = false;
+input.oninput = () => {
+  resetConsent();
+  highlightQuestion(input.value.trim());
+  $("#output").replaceChildren();
+};
 $("form").onsubmit = async event => {
   event.preventDefault();
   const q = input.value.trim();
@@ -178,18 +193,22 @@ $("form").onsubmit = async event => {
   loading.prepend(el("span", "", "spin"));
   $("#output").replaceChildren(loading);
   try {
-    const result = await ask(q);
+    const useGoogle = googleReady && $("#public-keywords").checked && !questions.includes(q);
+    resetConsent();
+    $("#public-keywords").disabled = true;
+    const result = await ask(q, useGoogle);
     recent = [result, ...recent.filter(r => r.question !== q)].slice(0,15);
     show(result);
     if (!$("#lookup").hidden) $("#output").scrollIntoView({block:"nearest"});
   } catch (err) { $("#output").replaceChildren(); error(err); }
-  finally { lock(false); }
+  finally { lock(false); resetConsent(); }
 };
 input.onkeydown = e => {
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); $("form").requestSubmit(); }
 };
 function preset(q) {
   input.value = q;
+  resetConsent();
   $("form").requestSubmit();
   if (innerWidth <= 875) $("article").scrollIntoView({block:"start"});
 }
@@ -216,11 +235,19 @@ async function init() {
   questions = info.questions;
   rows = info.results;
   provider = info.provider || "ollama";
-  $("#status").textContent = provider === "gemini" ? "Gemini API" : "Local index";
+  document.body.classList.toggle("free-profile", provider === "gemini_free");
+  googleReady = provider === "gemini_free" && info.keyConfigured;
+  $("#google").hidden = provider !== "gemini_free";
+  if (provider === "gemini_free" && !googleReady) {
+    $("#privacy").textContent = "Set GOOGLE_API_KEY in .env to enable optional keywords. Local lookup is available.";
+  }
+  resetConsent();
+  $("#status").textContent = googleReady ? "Gemini key configured" : provider === "gemini" ? "Gemini API" : "Local index";
   $(".online").classList.add("ready");
   $("#count").textContent = info.count + " chunks";
   $("#reader").textContent = ({"qwen2.5:3b":"Qwen 2.5 3B","gemini-3.1-flash-lite":"Gemini 3.1 Flash-Lite"})[info.model] || info.model;
-  $("#stack").textContent = [info.embedding, "ChromaDB", info.model].join("  /  ");
+  if (provider === "gemini_free") $("#reader").textContent = "Local retrieval";
+  $("#stack").textContent = [info.embedding, "ChromaDB", provider === "gemini_free" ? "Optional keywords · " + info.model : info.model].join("  /  ");
   document.querySelectorAll("[data-query]").forEach((b, i) => b.onclick = () => preset(examples[i]));
   questions.forEach((q, i) => {
     const b = el("button", "");

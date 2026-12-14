@@ -14,21 +14,24 @@ if PROVIDER == "ollama":
     CHAT = os.getenv("CHAT_MODEL", "qwen2.5:3b")
     REPORT = ROOT / "docs/results.json"
     VECTOR_SPACE = EMBED  # Preserve the original local collection key.
-elif PROVIDER == "gemini":
-    EMBED = "gemini-embedding-2"
+elif PROVIDER in {"gemini", "gemini_free"}:
+    EMBED = "local-hash-2048" if PROVIDER == "gemini_free" else "gemini-embedding-2"
     CHAT = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.1-flash-lite").strip()
     if not re.fullmatch(r"gemini-[a-z0-9._-]+", CHAT):
         raise ValueError("Set GEMINI_CHAT_MODEL to a bare Gemini model ID.")
-    REPORT = ROOT / "docs/results-gemini.json"
-    VECTOR_SPACE = f"gemini:{EMBED}:qa:768"
+    REPORT = ROOT / ("docs/results-free.json" if PROVIDER == "gemini_free" else "docs/results-gemini.json")
+    VECTOR_SPACE = "local:hash:2048:v1" if PROVIDER == "gemini_free" else f"gemini:{EMBED}:qa:768"
 else:
-    raise ValueError("PROVIDER must be ollama or gemini.")
+    raise ValueError("PROVIDER must be ollama, gemini_free or gemini.")
 
 
 def api_key():
-    key = os.getenv("GEMINI_API_KEY", "").strip()
+    key = os.getenv("GOOGLE_API_KEY", "").strip() or os.getenv("GEMINI_API_KEY", "").strip()
+    if PROVIDER == "gemini" and os.getenv("ALLOW_CLOUD_DOCUMENTS") != "yes":
+        raise RuntimeError("Full Gemini mode sends manual text to Google. Use gemini_free for local indexing. "
+                           "Only set ALLOW_CLOUD_DOCUMENTS=yes with appropriate terms and permission.")
     if not key:
-        raise RuntimeError("Gemini mode requires GEMINI_API_KEY in .env or the environment.")
+        raise RuntimeError("Gemini mode requires GOOGLE_API_KEY or GEMINI_API_KEY in .env or the environment.")
     return key
 
 
@@ -38,7 +41,7 @@ def _post(url, data, headers=None):
         reply = httpx.post(url, json=data, headers=headers, timeout=120,
                            follow_redirects=False, trust_env=False)
     except httpx.HTTPError:
-        hint = "Check your network." if PROVIDER == "gemini" else "Start Ollama."
+        hint = "Check your network." if PROVIDER != "ollama" else "Start Ollama."
         raise RuntimeError(f"Could not reach {PROVIDER}. {hint}") from None
     if not reply.is_success:
         hints = {400: "Check the API key and model configuration.",
@@ -73,6 +76,9 @@ def _format_text(text, query):
 
 
 def embed(texts, *, query=False):
+    if PROVIDER == "gemini_free":
+        from free_mode import local_vector
+        return [local_vector(text) for text in texts]
     if PROVIDER == "gemini":
         requests = [
             {"model": f"models/{EMBED}", "outputDimensionality": 768,
@@ -96,6 +102,8 @@ def embed(texts, *, query=False):
 
 
 def generate(system, payload, schema):
+    if PROVIDER == "gemini_free":
+        raise RuntimeError("Free mode does not send evidence to a model.")
     if PROVIDER == "gemini":
         reply = _gemini(CHAT, "generateContent", {
             "systemInstruction": {"parts": [{"text": system}]},
